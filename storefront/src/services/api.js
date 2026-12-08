@@ -4,8 +4,8 @@ import { useAuthStore } from "../store/authStore";
 
 const api = axios.create({
   baseURL:
-    import.meta.env.VITE_API_URL ||
-    "http://192.168.10.246:8000/api",
+    import.meta.env.VITE_API_URL,
+    
 
   headers: {
     Accept: "application/json",

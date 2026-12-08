@@ -115,7 +115,7 @@ export const useCartStore = create(
         ),
     }),
     {
-      name: "adrian-cart",
+      name: "livingearth-cart",
       storage: createJSONStorage(() => localStorage),
 
       // Restore cart keys for previously saved cart items.
