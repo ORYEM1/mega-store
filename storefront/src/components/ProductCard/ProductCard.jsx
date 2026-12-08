@@ -10,11 +10,10 @@ function formatPrice(price) {
   }).format(Number(price) || 0);
 }
 
-function ProductCard({ product }) {
+function ProductCard({ product, priority = false }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // Preserve the currently selected collection.
   const selectedCollection =
     searchParams.get("collection") === "ladies"
       ? "ladies"
@@ -50,8 +49,6 @@ function ProductCard({ product }) {
 
   return (
     <article className="product-card">
-
-      {/* Product image */}
       <button
         type="button"
         className="product-card-image-button"
@@ -59,13 +56,13 @@ function ProductCard({ product }) {
         aria-label={`View details for ${product.name}`}
       >
         <div className="product-image-container">
-
           {product.photo ? (
             <img
               src={product.photo}
               alt={product.name}
               className="product-image"
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
               decoding="async"
               width="600"
               height="600"
@@ -77,36 +74,28 @@ function ProductCard({ product }) {
             </div>
           )}
 
-          {/* Quick view overlay */}
           <div className="product-image-overlay">
             <span>
               QUICK VIEW <FaArrowRight />
             </span>
           </div>
 
-          {/* Stock badge */}
           {!inStock && (
             <span className="product-out-of-stock">
               SOLD OUT
             </span>
           )}
 
-          {/* Discount badge */}
           {hasDiscount && inStock && (
             <span className="product-sale-badge">
               -{discountPercentage}%
             </span>
           )}
-
         </div>
       </button>
 
-      {/* Product information */}
       <div className="product-card-content">
-
-        {/* Category and availability */}
         <div className="product-card-top">
-
           <p className="product-category">
             {product.category?.name || "UNCATEGORIZED"}
           </p>
@@ -117,10 +106,8 @@ function ProductCard({ product }) {
               AVAILABLE
             </span>
           )}
-
         </div>
 
-        {/* Product name */}
         <h3 className="product-name">
           <button
             type="button"
@@ -132,9 +119,7 @@ function ProductCard({ product }) {
           </button>
         </h3>
 
-        {/* Pricing */}
         <div className="product-pricing">
-
           <span className="product-price">
             {formatPrice(price)}
           </span>
@@ -144,12 +129,9 @@ function ProductCard({ product }) {
               {formatPrice(comparePrice)}
             </span>
           )}
-
         </div>
 
-        {/* Stock information and action */}
         <div className="product-card-bottom">
-
           <p
             className={`product-stock ${
               inStock ? "in-stock" : "out-of-stock"
@@ -174,7 +156,6 @@ function ProductCard({ product }) {
               "SOLD OUT"
             )}
           </button>
-
         </div>
       </div>
     </article>
