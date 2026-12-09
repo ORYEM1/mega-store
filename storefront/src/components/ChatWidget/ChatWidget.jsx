@@ -19,6 +19,7 @@ import echo from "../../services/echo";
 import "./ChatWidget.css";
 
 const CHAT_TOKEN_KEY = "chat_token";
+const MESSAGE_REFRESH_INTERVAL = 5000;
 
 const ChatWidget = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -40,7 +41,6 @@ const ChatWidget = () => {
 
     const [restoring, setRestoring] = useState(true);
 
-    // Support availability.
     const [supportOnline, setSupportOnline] = useState(null);
 
     const messagesEndRef = useRef(null);
@@ -67,7 +67,10 @@ const ChatWidget = () => {
 
         checkSupportStatus();
 
-        const interval = setInterval(checkSupportStatus, 10000);
+        const interval = setInterval(
+            checkSupportStatus,
+            10000
+        );
 
         return () => {
             active = false;
@@ -138,29 +141,89 @@ const ChatWidget = () => {
         };
     }, []);
 
-    // Listen for new messages belonging to this conversation only.
+    // Listen for incoming messages.
+    // Use Reverb when available; otherwise poll the Laravel API.
     useEffect(() => {
-        if (!conversation?.token) return;
+        const conversationToken = conversation?.token;
+
+        if (!conversationToken) return;
+
+        let active = true;
 
         const channelName =
-            `chat.conversation.${conversation.token}`;
+            `chat.conversation.${conversationToken}`;
 
-        echo.channel(channelName)
-            .listen(".message.sent", (event) => {
+        // Realtime connection is available.
+        if (echo) {
+            echo.channel(channelName)
+                .listen(".message.sent", (event) => {
+                    setMessages((previous) => {
+                        const exists = previous.some(
+                            (item) => item.id === event.message.id
+                        );
+
+                        if (exists) return previous;
+
+                        return [...previous, event.message];
+                    });
+                });
+
+            return () => {
+                echo.leave(channelName);
+            };
+        }
+
+        // Fallback when Reverb is not configured.
+        const refreshMessages = async () => {
+            try {
+                const response = await getChatConversation(
+                    conversationToken
+                );
+
+                if (!active) return;
+
+                const latestMessages = response.data.messages || [];
+
                 setMessages((previous) => {
-                    const exists = previous.some(
-                        (item) => item.id === event.message.id
+                    const existingIds = new Set(
+                        previous.map((item) => item.id)
                     );
 
-                    if (exists) return previous;
+                    const newMessages = latestMessages.filter(
+                        (item) => !existingIds.has(item.id)
+                    );
 
-                    return [...previous, event.message];
+                    if (newMessages.length === 0) {
+                        return previous;
+                    }
+
+                    return [...previous, ...newMessages];
                 });
-            });
+
+            } catch (error) {
+                if (active) {
+                    console.error(
+                        "Could not refresh chat messages:",
+                        error
+                    );
+                }
+            }
+        };
+
+        // Check immediately.
+        refreshMessages();
+
+        // Check for new messages every 5 seconds.
+        const interval = setInterval(
+            refreshMessages,
+            MESSAGE_REFRESH_INTERVAL
+        );
 
         return () => {
-            echo.leave(channelName);
+            active = false;
+            clearInterval(interval);
         };
+
     }, [conversation?.token]);
 
     // Create or resume the customer's conversation.

@@ -2,9 +2,8 @@ import { useEffect } from "react";
 import echo from "../../services/echo";
 
 const ChatListener = ({ conversationToken }) => {
-
     useEffect(() => {
-        if (!conversationToken) return;
+        if (!conversationToken || !echo) return;
 
         const channelName = `chat.conversation.${conversationToken}`;
 
@@ -16,7 +15,6 @@ const ChatListener = ({ conversationToken }) => {
         return () => {
             echo.leave(channelName);
         };
-
     }, [conversationToken]);
 
     return null;
