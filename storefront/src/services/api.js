@@ -34,16 +34,12 @@ api.interceptors.response.use(
     const responseData = error.response?.data;
     const requestUrl = error.config?.url || "";
 
-    const isLoginOrRegistration =
-      /(?:login|register)(?:\?.*)?$/.test(requestUrl);
+    const isLoginOrRegistration = /(?:login|register)(?:\?.*)?$/.test(requestUrl);
 
     const isAuthenticated = useAuthStore.getState().isAuthenticated;
 
-    if (
-      status === 401 &&
-      !isLoginOrRegistration &&
-      isAuthenticated
-    ) {
+    if (status === 401 &&!isLoginOrRegistration &&isAuthenticated)
+    {
       useAuthStore.getState().logout();
 
       if (responseData?.code === "SESSION_EXPIRED") {

@@ -16,10 +16,7 @@ export const useCartStore = create(
 
       // Add a product or increase its quantity if it already exists.
       addItem: (product, quantity = 1) => {
-        const amount = Math.max(
-          1,
-          Math.floor(Number(quantity) || 1)
-        );
+        const amount = Math.max(1,  Math.floor(Number(quantity) || 1));
 
         const cartKey = getCartKey(product);
 
