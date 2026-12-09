@@ -1,19 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import {
-  FaArrowRight,
-  FaLeaf,
-  FaTruck,
-  FaShieldAlt,
-  FaHeart,
-} from "react-icons/fa";
+import { FaArrowRight, FaLeaf, FaTruck, FaShieldAlt, FaHeart} from "react-icons/fa";
 
-import {
-  getCategories,
-  getProducts,
-  getBanners,
-} from "../../services/api";
+import {getCategories,getProducts,getBanners} from "../../services/api";
 
 import Navbar from "../../components/Navbar/Navbar";
 import ProductCard from "../../components/ProductCard/ProductCard";
@@ -38,16 +28,7 @@ const COLLECTIONS = {
     description:
       "Discover timeless men's fashion, premium shirts, trousers, shoes and everyday essentials at Living Earth.",
 
-    slugs: [
-      "men-shirt",
-      "men-suite",
-      "jeans",
-      "shoes",
-      "watches",
-      "jacket",
-      "head-wear",
-      "under-wear",
-    ],
+    slugs: ["men-shirt","men-suite","jeans","shoes","watches","jacket","head-wear","under-wear"],
   },
 
   ladies: {
@@ -165,11 +146,8 @@ function isTrue(value) {
 ===================================== */
 
 function formatPrice(value) {
-  if (
-    value === null ||
-    value === undefined ||
-    value === ""
-  ) {
+  if (value === null ||value === undefined ||value === "")
+  {
     return null;
   }
 
@@ -192,11 +170,13 @@ function getBannerPriceRange(banner) {
   const minimum = formatPrice(banner?.min_price);
   const maximum = formatPrice(banner?.max_price);
 
-  if (minimum && maximum) {
+  if (minimum && maximum) 
+  {
     return `${minimum} – ${maximum}`;
   }
 
-  if (minimum) {
+  if (minimum)
+  {
     return `From ${minimum}`;
   }
 
@@ -215,27 +195,29 @@ function flattenCategories(categories) {
   const flattened = [];
   const visited = new Set();
 
-  function addCategory(category) {
-    if (!category || typeof category !== "object") {
+  function addCategory(category) 
+  {
+    if (!category || typeof category !== "object")
+    {
       return;
     }
 
     const categoryId = Number(category.id);
 
-    if (
-      Number.isFinite(categoryId) &&
-      visited.has(categoryId)
-    ) {
+    if ( Number.isFinite(categoryId) && visited.has(categoryId))
+    {
       return;
     }
 
-    if (Number.isFinite(categoryId)) {
+    if (Number.isFinite(categoryId))
+    {
       visited.add(categoryId);
     }
 
     flattened.push(category);
 
-    if (Array.isArray(category.children)) {
+    if (Array.isArray(category.children))
+    {
       category.children.forEach(addCategory);
     }
   }
