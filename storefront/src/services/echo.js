@@ -1,22 +1,29 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 
-window.Pusher = Pusher;
+const appKey = import.meta.env.VITE_REVERB_APP_KEY;
 
-const echo = new Echo({
-    broadcaster: "reverb",
+let echo = null;
 
-    key: import.meta.env.VITE_REVERB_APP_KEY,
+// Only initialize Echo when a Reverb application key exists.
+if (appKey) {
+    window.Pusher = Pusher;
 
-    wsHost: import.meta.env.VITE_REVERB_HOST,
+    echo = new Echo({
+        broadcaster: "reverb",
 
-    wsPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
+        key: appKey,
 
-    wssPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
+        wsHost: import.meta.env.VITE_REVERB_HOST,
 
-    forceTLS: import.meta.env.VITE_REVERB_SCHEME === "https",
+        wsPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
 
-    enabledTransports: ["ws", "wss"],
-});
+        wssPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
+
+        forceTLS: import.meta.env.VITE_REVERB_SCHEME === "https",
+
+        enabledTransports: ["ws", "wss"],
+    });
+}
 
 export default echo;
