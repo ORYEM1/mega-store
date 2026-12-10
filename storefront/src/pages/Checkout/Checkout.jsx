@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   GoogleMap,
   Marker,
-  Autocomplete,
   useJsApiLoader,
 } from "@react-google-maps/api";
 
@@ -41,6 +40,11 @@ const MAP_CONTAINER_STYLE = {
   height: "350px",
 };
 
+// API base URL for product images.
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://api.livingearthapparels.com";
+
 // Format Ugandan currency.
 function formatPrice(price) {
   return new Intl.NumberFormat("en-UG", {
@@ -50,23 +54,27 @@ function formatPrice(price) {
   }).format(Number(price) || 0);
 }
 
-
 // Get the product image URL.
 function getProductImage(item) {
   const image = item.photo || item.image || item.product?.photo;
 
-  if (!image) return "/images/product-placeholder.png";
+  if (!image) {
+    return "/images/product-placeholder.png";
+  }
 
   if (image.startsWith("http://") || image.startsWith("https://")) {
     return image;
   }
 
+  const apiBase = API_BASE_URL.replace(/\/+$/, "");
+
   if (image.startsWith("/")) {
-    return `http://192.168.10.246:8000${image}`;
+    return `${apiBase}${image}`;
   }
 
-  return `http://192.168.10.246:8000/storage/${image}`;
+  return `${apiBase}/storage/${image}`;
 }
+
 // Normalize Ugandan phone numbers to 2567XXXXXXXX.
 function normalizeUgandanPhone(phone) {
   const cleaned = phone.replace(/[\s-]/g, "");
@@ -133,7 +141,7 @@ function Checkout() {
   });
 
   // References.
-  const autocompleteRef = useRef(null);
+  const placeAutocompleteContainerRef = useRef(null);
 
   // Track whether the customer manually changed the address.
   const addressEditedRef = useRef(false);
@@ -266,6 +274,114 @@ function Checkout() {
     );
   }, [selectLocation]);
 
+  // Handle selection from Google's new Place Autocomplete Element.
+  const handlePlaceSelected = useCallback(async (event) => {
+    try {
+      const prediction = event.placePrediction;
+
+      if (!prediction) {
+        throw new Error("No place prediction was returned.");
+      }
+
+      const place = prediction.toPlace();
+
+      await place.fetchFields({
+        fields: [
+          "formattedAddress",
+          "location",
+          "displayName",
+        ],
+      });
+
+      if (!place.location) {
+        throw new Error("The selected place has no location coordinates.");
+      }
+
+      const lat = place.location.lat();
+      const lng = place.location.lng();
+
+      addressEditedRef.current = false;
+
+      setForm((current) => ({
+        ...current,
+        shipping_address:
+          place.formattedAddress ||
+          place.displayName ||
+          current.shipping_address,
+      }));
+
+      setLocation({ lat, lng });
+      setMapCenter({ lat, lng });
+
+      setLocationStatus("Google Maps address selected successfully.");
+      setError("");
+    } catch (err) {
+      console.error("Place selection failed:", err);
+
+      setError(
+        "Unable to retrieve the selected address. Please try another location."
+      );
+    }
+  }, []);
+
+  // Initialize Google's new Place Autocomplete Element.
+  useEffect(() => {
+    if (!isMapLoaded || !placeAutocompleteContainerRef.current) {
+      return;
+    }
+
+    let cancelled = false;
+    let autocompleteElement = null;
+
+    const initializeAutocomplete = async () => {
+      try {
+        const { PlaceAutocompleteElement } =
+          await window.google.maps.importLibrary("places");
+
+        if (cancelled || !placeAutocompleteContainerRef.current) {
+          return;
+        }
+
+        autocompleteElement = new PlaceAutocompleteElement({
+          placeholder:
+            "Search for a town, building, street or landmark...",
+          requestedRegion: "UG",
+        });
+
+        autocompleteElement.style.width = "100%";
+        autocompleteElement.style.display = "block";
+
+        autocompleteElement.addEventListener(
+          "gmp-select",
+          handlePlaceSelected
+        );
+
+        placeAutocompleteContainerRef.current.replaceChildren(
+          autocompleteElement
+        );
+      } catch (err) {
+        console.error("Google Places initialization failed:", err);
+
+        setError("Unable to initialize Google address search.");
+      }
+    };
+
+    initializeAutocomplete();
+
+    return () => {
+      cancelled = true;
+
+      if (autocompleteElement) {
+        autocompleteElement.removeEventListener(
+          "gmp-select",
+          handlePlaceSelected
+        );
+
+        autocompleteElement.remove();
+      }
+    };
+  }, [isMapLoaded, handlePlaceSelected]);
+
   // Automatically request location after Google Maps loads.
   useEffect(() => {
     if (token && isMapLoaded) {
@@ -305,37 +421,6 @@ function Checkout() {
       [name]: value,
     }));
 
-    setError("");
-  }
-
-  // Handle Google Maps autocomplete selection.
-  function handlePlaceChanged() {
-    const place = autocompleteRef.current?.getPlace();
-
-    if (!place?.geometry?.location) {
-      setError(
-        "Please select a valid address from the Google Maps suggestions."
-      );
-      return;
-    }
-
-    const lat = place.geometry.location.lat();
-    const lng = place.geometry.location.lng();
-
-    addressEditedRef.current = false;
-
-    setForm((current) => ({
-      ...current,
-      shipping_address:
-        place.formatted_address ||
-        place.name ||
-        current.shipping_address,
-    }));
-
-    setLocation({ lat, lng });
-    setMapCenter({ lat, lng });
-
-    setLocationStatus("Google Maps address selected successfully.");
     setError("");
   }
 
@@ -405,7 +490,6 @@ function Checkout() {
     let normalizedPhone = null;
 
     if (form.payment_method === "mobile_money") {
-      // Ensure a payment provider is selected.
       if (
         !["mtn_momo", "airtel_money"].includes(
           form.mobile_money_provider
@@ -436,7 +520,7 @@ function Checkout() {
       }
     }
 
-   // Prepare cart items, including selected sizes.
+    // Prepare cart items, including selected sizes.
     const items = cart.map((item) => ({
       product_id: item.id,
       size: item.selected_size || null,
@@ -630,25 +714,10 @@ function Checkout() {
                 {/* Google Maps controls */}
                 <div className="checkout-map-controls">
                   {isMapLoaded && (
-                    <Autocomplete
-                      onLoad={(autocomplete) => {
-                        autocompleteRef.current = autocomplete;
-                      }}
-                      onPlaceChanged={handlePlaceChanged}
-                      options={{
-                        fields: [
-                          "formatted_address",
-                          "geometry",
-                          "name",
-                        ],
-                      }}
-                    >
-                      <input
-                        type="text"
-                        className="checkout-map-search"
-                        placeholder="Search for a town, building, street or landmark..."
-                      />
-                    </Autocomplete>
+                    <div
+                      ref={placeAutocompleteContainerRef}
+                      className="checkout-place-autocomplete-wrapper"
+                    />
                   )}
 
                   <button
@@ -930,7 +999,6 @@ function Checkout() {
 
             {/* Right section - Order Summary */}
             <aside className="checkout-summary">
-
               <div className="checkout-summary-heading">
                 <FaShoppingBag />
                 <h2>YOUR ORDER</h2>
@@ -942,7 +1010,7 @@ function Checkout() {
                   const itemPrice = Number(item.price || 0);
                   const quantity = Number(item.quantity || 0);
                   const lineTotal = itemPrice * quantity;
-                
+
                   return (
                     <div
                       className="checkout-summary-product-card"
@@ -962,22 +1030,21 @@ function Checkout() {
                         />
                       </div>
 
-
                       <span
-                          className={`checkout-summary-product-level ${
-                            item.product_level === "executive"
-                              ? "executive"
-                              : "affordable"
-                          }`}
-                        >
-                          {item.product_level === "executive"
-                            ? `Executive ${(item.executive_category || "").toUpperCase()}`
-                            : "Affordable"}
-                        </span>
-                        
+                        className={`checkout-summary-product-level ${
+                          item.product_level === "executive"
+                            ? "executive"
+                            : "affordable"
+                        }`}
+                      >
+                        {item.product_level === "executive"
+                          ? `Executive ${(item.executive_category || "").toUpperCase()}`
+                          : "Affordable"}
+                      </span>
+
                       <div className="checkout-summary-product-info">
                         <h3>{item.name}</h3>
-                        
+
                         {item.selected_size && (
                           <p className="checkout-summary-size">
                             Size: <strong>{item.selected_size}</strong>
@@ -993,11 +1060,11 @@ function Checkout() {
                         <p className="checkout-summary-detail">
                           Quantity: {quantity}
                         </p>
-                      
+
                         <p className="checkout-summary-unit-price">
                           Unit price: {formatPrice(itemPrice)}
                         </p>
-                      
+
                         <strong className="checkout-summary-line-total">
                           {formatPrice(lineTotal)}
                         </strong>
@@ -1006,27 +1073,25 @@ function Checkout() {
                   );
                 })}
               </div>
-              
+
               {/* Totals */}
               <div className="checkout-summary-totals">
-              
                 <div className="checkout-total-row">
                   <span>Subtotal</span>
                   <strong>{formatPrice(subtotal)}</strong>
                 </div>
-              
+
                 <div className="checkout-total-row">
                   <span>Delivery</span>
                   <strong>To be confirmed</strong>
                 </div>
-              
+
                 <div className="checkout-grand-total">
                   <span>TOTAL</span>
                   <strong>{formatPrice(subtotal)}</strong>
                 </div>
-              
               </div>
-              
+
               {/* Stock warning */}
               {hasStockIssue && (
                 <div className="checkout-error">
@@ -1041,7 +1106,9 @@ function Checkout() {
               <button
                 type="submit"
                 className="checkout-place-order-button"
-                disabled={submitting || hasStockIssue || cart.length === 0}
+                disabled={
+                  submitting || hasStockIssue || cart.length === 0
+                }
               >
                 {submitting ? (
                   "PROCESSING YOUR ORDER..."
@@ -1052,19 +1119,18 @@ function Checkout() {
                   </>
                 )}
               </button>
-              
+
               <p className="checkout-secure-message">
                 Please confirm your delivery and payment details before placing your order.
               </p>
-              
+
               <Link to="/cart" className="checkout-back-to-cart">
                 <FaArrowLeft />
                 BACK TO SHOPPING BAG
               </Link>
-              
             </aside>
-            </form>
-         )}
+          </form>
+        )}
       </main>
     </div>
   );
