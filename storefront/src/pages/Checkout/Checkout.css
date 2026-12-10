@@ -947,3 +947,24 @@
   outline: 2px solid var(--earth-olive);
   outline-offset: 3px;
 }
+.checkout-place-autocomplete-wrapper {
+  flex: 1;
+  min-width: 220px;
+  width: 100%;
+}
+
+.checkout-place-autocomplete-wrapper gmp-place-autocomplete {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.checkout-place-autocomplete-wrapper
+  gmp-place-autocomplete::part(input) {
+  width: 100%;
+  padding: 15px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--earth-text);
+  box-sizing: border-box;
+}
