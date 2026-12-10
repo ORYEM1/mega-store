@@ -1,0 +1,69 @@
+.google-callback-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #fbf3e7;
+  font-family: "Inter", sans-serif;
+}
+
+.google-callback-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 45px 30px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(38, 61, 25, 0.08);
+}
+
+.google-callback-card h2 {
+  margin: 20px 0 10px;
+  color: #263d19;
+  font-family: Georgia, serif;
+  font-size: 25px;
+}
+
+.google-callback-card p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.google-callback-spinner {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto;
+  border: 4px solid #e2e3c9;
+  border-top-color: #263d19;
+  border-radius: 50%;
+  animation: google-callback-spin 0.8s linear infinite;
+}
+
+@keyframes google-callback-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.google-callback-error {
+  margin: 15px 0 25px;
+  color: #b42318 !important;
+}
+
+.google-callback-button {
+  display: inline-block;
+  padding: 13px 25px;
+  background: #263d19;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 5px;
+  transition: background 0.2s ease;
+}
+
+.google-callback-button:hover {
+  background: #667746;
+}

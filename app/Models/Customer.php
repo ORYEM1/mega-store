@@ -12,15 +12,16 @@ class Customer extends Authenticatable
     use HasApiTokens, Notifiable;
 
     protected $fillable = [
-        'first_name',
-        'last_name',
-        'email',
-        'phone',
-        'password',
-        'address',
-        'city',
-        'is_active',
-    ];
+    'first_name',
+    'last_name',
+    'email',
+    'google_id',
+    'phone',
+    'password',
+    'address',
+    'city',
+    'is_active',
+];
 
     protected $hidden = [
         'password',

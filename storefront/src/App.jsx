@@ -17,6 +17,9 @@ const Checkout = lazy(() => import("./pages/Checkout/Checkout"));
 const OrderSuccess = lazy(() =>
   import("./pages/OrderSuccess/OrderSuccess")
 );
+const GoogleCallback = lazy(() =>
+  import("./pages/GoogleCallback/GoogleCallback")
+);
 const PaymentPending = lazy(() =>
   import("./pages/PaymentPending/PaymentPending")
 );
@@ -49,8 +52,13 @@ function App() {
 
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
+          <Route
+  path="/auth/google/callback"
+  element={<GoogleCallback />}
+/>
           <Route path="/about" element={<About/>}/>
           <Route path="/contact" element={<Contact/>}/>
+
 
           <Route
             path="/products/:id"

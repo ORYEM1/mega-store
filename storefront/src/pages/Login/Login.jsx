@@ -6,6 +6,7 @@ import {
   FaLock,
   FaEnvelope,
   FaExclamationCircle,
+  FaGoogle,
 } from "react-icons/fa";
 
 import api from "../../services/api";
@@ -27,7 +28,9 @@ function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const sessionMessage = location.state?.message || sessionStorage.getItem("auth_message");
+  const sessionMessage =
+    location.state?.message ||
+    sessionStorage.getItem("auth_message");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -38,6 +41,20 @@ function Login() {
     }));
   };
 
+  // Start Google customer authentication.
+  const handleGoogleLogin = () => {
+    const apiUrl =
+      import.meta.env.VITE_API_URL ||
+      "https://api.livingearthapparels.com/api";
+
+    const backendUrl = apiUrl.replace(/\/api\/?$/, "");
+
+    window.location.assign(
+      `${backendUrl}/auth/google/redirect`
+    );
+  };
+
+  // Existing email/password login.
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -92,9 +109,13 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-decoration">
-        <span className="auth-decoration-text">LIVING EARTH APPARELS</span>
+        <span className="auth-decoration-text">
+          LIVING EARTH APPARELS
+        </span>
+
         <div className="auth-decoration-content">
           <p className="auth-eyebrow">YOUR STYLE. YOUR RULES.</p>
+
           <h2>
             WEAR
             <br />
@@ -102,6 +123,7 @@ function Login() {
             <br />
             <span>IDENTITY.</span>
           </h2>
+
           <p>Discover pieces that make a statement.</p>
         </div>
       </div>
@@ -109,13 +131,13 @@ function Login() {
       <div className="auth-form-section">
         <div className="auth-form-wrapper">
           <Link to="/" className="auth-logo">
-             <FaLeaf/> LIVING EARTH APPAREL<span>.</span>
+            <FaLeaf /> LIVING EARTH APPAREL<span>.</span>
           </Link>
 
           <div className="auth-heading">
             <p className="auth-eyebrow">WELCOME BACK</p>
             <h1>LOG IN.</h1>
-            <p>Sign in to continue shopping with Adrian Collections.</p>
+            <p>Sign in to continue shopping with Living Earth.</p>
           </div>
 
           {sessionMessage && (
@@ -184,6 +206,19 @@ function Login() {
               )}
             </button>
           </form>
+
+          <div className="auth-divider">
+            <span>OR CONTINUE WITH</span>
+          </div>
+
+          <button
+            type="button"
+            className="google-login-button"
+            onClick={handleGoogleLogin}
+          >
+            <FaGoogle />
+            Continue with Google
+          </button>
 
           <div className="auth-footer">
             <p>
