@@ -115,7 +115,7 @@ function Navbar({
 
   // Switch between Men and Ladies.
   const changeCollection = (collection) => {
-    if (!["men", "ladies"].includes(collection)) return;
+    if (!["ladies", "men"].includes(collection)) return;
 
     const params = new URLSearchParams(searchParams);
 
@@ -264,19 +264,6 @@ function Navbar({
       <button
         type="button"
         className={
-          selectedCollection === "men"
-            ? "active"
-            : ""
-        }
-        onClick={() => changeCollection("men")}
-        aria-pressed={selectedCollection === "men"}
-      >
-        MEN
-      </button>
-
-      <button
-        type="button"
-        className={
           selectedCollection === "ladies"
             ? "active"
             : ""
@@ -285,6 +272,19 @@ function Navbar({
         aria-pressed={selectedCollection === "ladies"}
       >
         LADIES
+      </button>
+
+      <button
+        type="button"
+        className={
+          selectedCollection === "men"
+            ? "active"
+            : ""
+        }
+        onClick={() => changeCollection("men")}
+        aria-pressed={selectedCollection === "men"}
+      >
+        MEN
       </button>
     </div>
   );
