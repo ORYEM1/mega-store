@@ -47,6 +47,7 @@ const COLLECTIONS = {
     slugs: [
       "ladies-dress",
       "ladies-suite",
+      "ankara-kitenge",
       
     ],
   },

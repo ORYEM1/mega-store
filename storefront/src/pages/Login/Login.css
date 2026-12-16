@@ -290,6 +290,61 @@
 }
 
 /* =========================================
+   GOOGLE LOGIN
+========================================= */
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 25px 0 18px;
+  color: var(--auth-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e8e3d9;
+}
+
+.google-login-button {
+  width: 100%;
+  min-height: 53px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #dedbd3;
+  border-radius: 6px;
+  color: #333333;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.google-login-button svg {
+  color: #4285f4;
+  font-size: 17px;
+}
+
+.google-login-button:hover {
+  background: #f9f9f9;
+  border-color: #bdb8ad;
+  transform: translateY(-2px);
+}
+
+/* =========================================
    FOOTER
 ========================================= */
 

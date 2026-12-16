@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\SellerAuthController;
 use App\Http\Middleware\EnsureSellerIsApproved;
 use App\Http\Controllers\Api\SellerProductController;
 use App\Http\Controllers\Api\SellerStaffController;
+use App\Http\Controllers\Api\GoogleAuthController;
 
 // Public storefront routes
 Route::get('/products', [ProductController::class, 'index']);
@@ -22,6 +23,12 @@ Route::get('/banners', [BannerController::class, 'index']);
 // Customer authentication
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+
+// Google customer authentication
+Route::post('/auth/google/exchange', [
+    GoogleAuthController::class,
+    'exchangeCode'
+])->middleware('throttle:10,1');
 
 Route::get(
     '/products/{product}/reviews',

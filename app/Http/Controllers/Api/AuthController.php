@@ -65,10 +65,11 @@ class AuthController extends Controller
             ->orWhere('phone', $login)
             ->first();
 
-        if (
-            ! $customer ||
-            ! $customer->is_active ||
-            ! Hash::check($validated['password'], $customer->password)
+            if (
+                ! $customer ||
+                ! $customer->is_active ||
+                empty($customer->password) ||
+                ! Hash::check($validated['password'], $customer->password)
         ) {
             throw ValidationException::withMessages([
                 'login' => ['The provided credentials are incorrect.'],
