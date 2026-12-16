@@ -48,6 +48,8 @@ const COLLECTIONS = {
       "ladies-dress",
       "ladies-suite",
       "ankara-kitenge",
+      "the-fitted-dress-collection",
+      "the-kaftan-collection"
       
     ],
   },
