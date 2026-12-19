@@ -48,6 +48,8 @@ const COLLECTIONS = {
       "ladies-dress",
       "ladies-suite",
       "ankara-kitenge",
+      "the-fitted-dress-collection",
+      "the-kaftan-collection"
       
     ],
   },
@@ -327,7 +329,7 @@ function Home() {
     if (!searchParams.has("collection")) {
       const nextParams = new URLSearchParams(searchParams);
 
-      nextParams.set("collection", "men");
+      nextParams.set("collection", "ladies");
 
       setSearchParams(nextParams, {
         replace: true,
