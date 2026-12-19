@@ -115,7 +115,7 @@ function Navbar({
 
   // Switch between Men and Ladies.
   const changeCollection = (collection) => {
-    if (!["ladies", "men"].includes(collection)) return;
+    if (!["men","ladies"].includes(collection)) return;
 
     const params = new URLSearchParams(searchParams);
 
@@ -295,7 +295,6 @@ function Navbar({
       {/* Promotional announcement */}
 
      
-
       {/* Main navigation */}
 
       <div className="navbar-main">

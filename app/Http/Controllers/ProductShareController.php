@@ -14,10 +14,10 @@ class ProductShareController extends Controller
             ->findOrFail($id);
 
         // Product information.
-        $title = $product->name . ' | Mega Store';
+        $title = $product->name . ' | living earth apparels';
 
         $description = $product->description
-            ?: 'Shop ' . $product->name . ' at Mega Store.';
+            ?: 'Shop ' . $product->name . ' at living earth apparels.';
 
         $description = preg_replace('/\s+/', ' ', $description);
         $description = mb_substr($description, 0, 160);
@@ -74,7 +74,7 @@ class ProductShareController extends Controller
 
     <!-- Open Graph -->
     <meta property="og:type" content="product">
-    <meta property="og:site_name" content="Mega Store">
+    <meta property="og:site_name" content="living earth apparels">
     <meta property="og:title" content="{$title}">
     <meta property="og:description" content="{$description}">
     <meta property="og:image" content="{$image}">
@@ -96,7 +96,7 @@ class ProductShareController extends Controller
 </head>
 
 <body>
-    <p>Redirecting to Mega Store...</p>
+    <p>Redirecting to living earth apparels...</p>
 
     <a href="{$productUrl}">View product</a>
 </body>

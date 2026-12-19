@@ -329,7 +329,7 @@ function Home() {
     if (!searchParams.has("collection")) {
       const nextParams = new URLSearchParams(searchParams);
 
-      nextParams.set("collection", "men");
+      nextParams.set("collection", "ladies");
 
       setSearchParams(nextParams, {
         replace: true,
